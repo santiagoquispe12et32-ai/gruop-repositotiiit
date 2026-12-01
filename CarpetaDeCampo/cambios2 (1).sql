@@ -11,11 +11,11 @@ update TipoEnemigos set comportamiento = 'embestidor' where nombre = 'fuerte';
 alter table Enemigos add column id_proyectil int null;
 alter table Enemigos add foreign key (id_proyectil) references TipoProyectil(id_proyectil);
 
-update Enemigos set id_proyectil = 2 where nombre = 'alienigena';   -- plasma (quemadura)
+update Enemigos set id_proyectil = 3 where nombre = 'alienigena';   -- explosivo (veneno)
 
 -- 3) Nuevo enemigo tirador con proyectil venenoso
 insert into Enemigos (nombre, vida_base, velocidad, punt, id_tipoEN, id_proyectil)
-values ('nave toxica', 120, 2.00, 200, 1, 3);                        -- explosivo (veneno)
+values ('nave toxica', 120, 2.00, 200, 1, 2);                       -- plasma (quemadura)  
 
 -- Efectos de cada proyectil (ya los tienes en ProyectilEfectos):
 --   laser     -> congelacion (ralentiza)
