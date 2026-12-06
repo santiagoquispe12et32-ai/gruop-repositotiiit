@@ -1,5 +1,9 @@
-ProyectoBseDeDatos Mono Game
+# Proyecto Base de Datos – Mono Game
 
-Comenze haciendo el DER y apartir de el codigo que habia hecho mi compañero llamado Benjamin en mono game se me ocurrieron varias ideas.
+Comencé realizando el DER (Diagrama Entidad-Relación) del proyecto, tomando como referencia el código que había desarrollado mi compañero Benjamín en Mono Game. A partir de ese código y de la estructura que ya estaba realizada, se me fueron ocurriendo distintas ideas para organizar y mejorar el proyecto.
 
-Realice el DER el Jira ordene el github y coloque tareas para hacer en el jira como Diccionario de datos, BD, y los procedimientos los cuales voy a realizar 
+También me encargué de organizar el Jira, ordenar el repositorio de GitHub y agregar las diferentes tareas que se debían realizar, como el Diccionario de Datos, la creación y actualización de la Base de Datos y los procedimientos almacenados que voy a desarrollar.
+
+A medida que avanzaba con el proyecto, actualicé el DER para que coincidiera con la estructura real de la Base de Datos, manteniendo ambos organizados y sincronizados. Además, realicé actualizaciones en la propia Base de Datos para que su estructura estuviera acorde con los cambios realizados en el diagrama.
+
+De esta manera, fui organizando tanto la parte de documentación como la estructura de la Base de Datos, dejando registradas en Jira las tareas pendientes y las actividades que voy a realizar.
