@@ -7,3 +7,6 @@ También me encargué de organizar el Jira, ordenar el repositorio de GitHub y a
 A medida que avanzaba con el proyecto, actualicé el DER para que coincidiera con la estructura real de la Base de Datos, manteniendo ambos organizados y sincronizados. Además, realicé actualizaciones en la propia Base de Datos para que su estructura estuviera acorde con los cambios realizados en el diagrama.
 
 De esta manera, fui organizando tanto la parte de documentación como la estructura de la Base de Datos, dejando registradas en Jira las tareas pendientes y las actividades que voy a realizar.
+
+
+Actualice el DER Agregando datos faltando y relaciones faltantes con Sesiones y Eventos como tambien el booleano de si el jefe ha sido derrotado en esa sesion esto funciona para vereficar si añadir esa sesion al leaderboard o no y agregue tareas en el jira de actualizar todos los medios diccionario de datos, SQL code y los store procedures.
