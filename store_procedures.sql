@@ -1,221 +1,171 @@
-create database if not exists SpaceSurvivors;
-use SpaceSurvivors;
-
-set foreign_key_checks = 0;
-
-drop table if exists Jugadores;
-drop table if exists Sesiones;
-drop table if exists Enemigos;
-drop table if exists TipoEnemigos;
-drop table if exists TipoProyectil;
-drop table if exists Efectos;
-drop table if exists ProyectilEfectos;
-drop table if exists PowerUps;
-drop table if exists PowerUp_Efectos;
-drop table if exists Eventos;
-
-create table Jugadores (
-    id_jugador int auto_increment primary key,
-    nombre varchar(100),
-    email varchar(150),
-    fecha_registro date,
-    contrasenia varchar(255),
-    admin boolean
-);
-
-create table Sesiones (
-    id_sesion int auto_increment primary key,
-    id_jugador int,
-    fecha_inicio datetime,
-    fecha_fin datetime,
-    puntuacion_final int,
-    tiempo_final int,
-    foreign key (id_jugador) references Jugadores(id_jugador)
-);
-
-create table Enemigos (
-    id_enemigo int auto_increment primary key,
-    nombre varchar(100),
-    vida_base int,
-    velocidad decimal(8,2),
-    punt int,
-    id_tipoEN int,
-    foreign key (id_tipoEN) references TipoEnemigos(id_tipoEN)
-);
-
-create table TipoEnemigos (
-    id_tipoEN int auto_increment primary key,
-    nombre varchar(100),
-    descripcion varchar(255)
-);
-
-create table TipoProyectil (
-    id_proyectil int auto_increment primary key,
-    nombre varchar(100),
-    daño int
-);
-
-create table Efectos (
-    id_efecto int auto_increment primary key,
-    nombre varchar(100),
-    descripcion varchar(255),
-    duracion int,
-    daño int,
-    tick_intervalo int
-);
-
-create table ProyectilEfectos (
-    id_proyectilefecto int auto_increment primary key,
-    id_efecto int,
-    id_proyectil int,
-    foreign key (id_efecto) references Efectos(id_efecto),
-    foreign key (id_proyectil) references TipoProyectil(id_proyectil)
-);
-
-create table PowerUps (
-    id_powerup int auto_increment primary key,
-    nombre varchar(100),
-    duracion int
-);
-
-create table PowerUp_Efectos (
-    id_powerupEfecto int auto_increment primary key,
-    id_efecto int,
-    id_powerup int,
-    foreign key (id_efecto) references Efectos(id_efecto),
-    foreign key (id_powerup) references PowerUps(id_powerup)
-);
-
-create table Eventos (
-    id_evento int auto_increment primary key,
-    nombre varchar(100),
-    duracion int,
-    multiJG int
-);
-
-insert into Jugadores (nombre, email, fecha_registro, contrasenia, admin) values
-('juan', 'juanperez@gmail.com', '2026-01-10', 'jnpz333', false),
-('pedro', 'pedrogutierrez@gmail.com', '2026-01-12', 'pogz542', false),
-('laura', 'lauragonzalez@gmail.com', '2026-01-15', 'lagz667', true);
-
-insert into Sesiones (id_jugador, fecha_inicio, fecha_fin, puntuacion_final, tiempo_final) values
-(1, '2026-02-01 10:00:00', '2026-02-01 10:15:00', 1500, 900),
-(2, '2026-02-02 11:00:00', '2026-02-02 11:20:00', 2000, 1200),
-(3, '2026-02-03 12:00:00', '2026-02-03 12:10:00', 1000, 600);
-
-insert into TipoEnemigos (nombre, descripcion) values
-('basico', 'enemigo comun'),
-('rapido', 'enemigo de alta velocidad'),
-('fuerte', 'enemigo con mucha resistencia');
-
-insert into Enemigos (nombre, vida_base, velocidad, punt, id_tipoEN) values
-('alienigena', 100, 2.50, 100, 1),
-('dron de combate', 70, 5.00, 150, 2),
-('bestia mutante', 300, 10.00, 300, 3);
-
-insert into TipoProyectil (nombre, daño) values
-('laser', 10),
-('plasma', 20),
-('explosivo', 35);
-
-insert into Efectos (nombre, descripcion, duracion, daño, tick_intervalo) values
-('quemadura', 'causa dano por tiempo', 5, 10, 1),
-('congelacion', 'reduce la velocidad', 4, 0, 1),
-('veneno', 'causa dano progresivo', 8, 5, 2);
-
-insert into ProyectilEfectos (id_efecto, id_proyectil) values
-(1, 2),
-(2, 1),
-(3, 3);
-
-insert into PowerUps (nombre, duracion) values
-('escudo', 10),
-('velocidad', 15),
-('doble_puntuacion', 20);
-
-insert into PowerUp_Efectos (id_efecto, id_powerup) values
-(1, 1),
-(2, 2),
-(3, 3);
-
-insert into Eventos (nombre, duracion, multiJG) values
-('invasion', 60, true),
-('supervivencia', 120, false),
-('lluvia de meteoros', 90, true);
-
 DELIMITER //
-CREATE PROCEDURE registrar_jugador(
-    IN p_nombre VARCHAR(100),
-    IN p_email VARCHAR(150),
-    IN p_contrasenia VARCHAR(255)
+CREATE PROCEDURE sp_registrar_jugador(
+IN p_nombre VARCHAR(100),
+IN p_email VARCHAR(150),
+IN p_contrasenia VARCHAR(255)
 )
 BEGIN
-    IF EXISTS (SELECT 1 FROM Jugadores WHERE email = p_email) THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Email ya registrado';
-    ELSE
-        INSERT INTO Jugadores (nombre, email, fecha_registro, contrasenia, admin)
-        VALUES (p_nombre, p_email, CURDATE(), p_contrasenia, false);
-        SELECT LAST_INSERT_ID() AS id_jugador;
-    END IF;
+INSERT INTO jugadores (nombre, email, fecha_registro, contrasenia, admin)
+VALUES (p_nombre, p_email, CURDATE(), p_contrasenia, FALSE);
 END //
 DELIMITER ;
 
-
 DELIMITER //
-CREATE PROCEDURE iniciar_sesion(IN p_id_jugador INT)
-BEGIN
-    INSERT INTO Sesiones (id_jugador, fecha_inicio)
-    VALUES (p_id_jugador, NOW());
-    SELECT LAST_INSERT_ID() AS id_sesion;
-END //
-DELIMITER ;
-
-
-DELIMITER //
-CREATE PROCEDURE finalizar_sesion(
-    IN p_id_sesion INT,
-    IN p_puntuacion INT
+CREATE PROCEDURE sp_login(
+IN p_email VARCHAR(150),
+IN p_contrasenia VARCHAR(255)
 )
 BEGIN
-    UPDATE Sesiones
-    SET fecha_fin = NOW(),
-        puntuacion_final = p_puntuacion,
-        tiempo_final = TIMESTAMPDIFF(SECOND, fecha_inicio, NOW())
-    WHERE id_sesion = p_id_sesion;
+SELECT
+id_jugador,
+nombre,
+admin
+FROM jugadores
+WHERE email = p_email AND contrasenia = p_contrasenia;
 END //
 DELIMITER ;
-
 
 DELIMITER //
-CREATE PROCEDURE top_jugadores(IN p_limite INT)
+CREATE PROCEDURE sp_iniciar_sesion(
+IN p_id_jugador INT,
+OUT p_id_sesion INT
+)
 BEGIN
-    SELECT j.nombre, MAX(s.puntuacion_final) AS mejor_puntuacion
-    FROM Sesiones s
-    JOIN Jugadores j ON j.id_jugador = s.id_jugador
-    GROUP BY j.id_jugador, j.nombre
-    ORDER BY mejor_puntuacion DESC
-    LIMIT p_limite;
+INSERT INTO sesiones (id_jugador, fecha_inicio)
+VALUES (p_id_jugador, NOW());
+SET p_id_sesion = LAST_INSERT_ID();
 END //
 DELIMITER ;
-
 
 DELIMITER //
-CREATE PROCEDURE historial_jugador(IN p_id_jugador INT)
+CREATE PROCEDURE sp_finalizar_sesion(
+IN p_id_sesion INT,
+IN p_puntuacion INT,
+IN p_jefe_derrotado BOOLEAN
+)
 BEGIN
-    SELECT id_sesion, fecha_inicio, fecha_fin, puntuacion_final, tiempo_final
-    FROM Sesiones
-    WHERE id_jugador = p_id_jugador
-    ORDER BY fecha_inicio DESC;
+UPDATE sesiones
+SET
+fecha_fin = NOW(),
+puntuacion_final = p_puntuacion,
+tiempo_final = TIMESTAMPDIFF(SECOND, fecha_inicio, NOW()),
+jefe_derrotado = p_jefe_derrotado
+WHERE id_sesion = p_id_sesion;
 END //
 DELIMITER ;
 
+DELIMITER //
+CREATE PROCEDURE sp_top_jugadores(IN p_limite INT)
+BEGIN
+SELECT
+j.nombre,
+MAX(s.puntuacion_final) AS mejor_puntuacion,
+COUNT(s.id_sesion) AS partidas
+FROM jugadores j
+JOIN sesiones s ON s.id_jugador = j.id_jugador
+GROUP BY j.id_jugador, j.nombre
+ORDER BY mejor_puntuacion DESC
+LIMIT p_limite;
+END //
+DELIMITER ;
 
-CALL sp_registrar_jugador('carlos', 'carlosdiaz@gmail.com', 'hash_aqui');
+DELIMITER //
+CREATE PROCEDURE sp_estadisticas_jugador(IN p_id_jugador INT)
+BEGIN
+SELECT
+COUNT(*) AS partidas,
+ROUND(AVG(puntuacion_final), 2) AS promedio_puntos,
+MAX(puntuacion_final) AS mejor_puntuacion,
+SUM(tiempo_final) AS tiempo_total_seg,
+SUM(jefe_derrotado) AS jefes_derrotados
+FROM sesiones
+WHERE id_jugador = p_id_jugador;
+END //
+DELIMITER ;
 
-CALL sp_iniciar_sesion(1);
+DELIMITER //
+CREATE PROCEDURE sp_listar_enemigos()
+BEGIN
+SELECT
+e.nombre AS enemigo,
+e.vida_base,
+e.velocidad,
+e.punt,
+te.nombre AS tipo,
+te.comportamiento,
+tp.nombre AS proyectil,
+tp.danio,
+ef.nombre AS efecto
+FROM enemigos e
+JOIN tipoenemigos te ON te.id_tipoen = e.id_tipoen
+JOIN tipo_proyectil tp ON tp.id_proyectil = e.id_proyectil
+LEFT JOIN proyectil_efectos pe ON pe.id_proyectil = tp.id_proyectil
+LEFT JOIN efectos ef ON ef.id_efecto = pe.id_efecto
+ORDER BY e.nombre;
+END //
+DELIMITER ;
 
-CALL sp_finalizar_sesion(4, 2500);
+DELIMITER //
+CREATE PROCEDURE sp_efectos_de_powerup(IN p_id_powerup INT)
+BEGIN
+SELECT
+p.nombre AS powerup,
+p.duracion,
+ef.nombre AS efecto,
+ef.descripcion
+FROM powerups p
+JOIN powerup_efectos pe ON pe.id_powerup = p.id_powerup
+JOIN efectos ef ON ef.id_efecto = pe.id_efecto
+WHERE p.id_powerup = p_id_powerup;
+END //
+DELIMITER ;
 
-CALL sp_top_jugadores(5);
+DELIMITER //
+CREATE PROCEDURE sp_eventos_de_sesion(IN p_id_sesion INT)
+BEGIN
+SELECT
+ev.nombre,
+ev.duracion,
+ev.multijd
+FROM sesiones_evento se
+JOIN eventos ev ON ev.id_evento = se.id_evento
+WHERE se.id_sesion = p_id_sesion;
+END //
+DELIMITER ;
 
-CALL sp_historial_jugador(1);
+-- registrar jugador no admin, se puede repetir el mail y el usuario
+CALL sp_registrar_jugador('ana', 'ana@gmail.com', 'abc123');
+
+
+-- esta es para iniciar sesiones
+CALL sp_login('ana@gmail.com', 'abc123');
+
+
+-- esta es para iniciar una partida de un usuario y te devuelve la id de la partida
+CALL sp_iniciar_sesion(1, @nueva);
+SELECT @nueva;
+
+
+-- esta finaliza la sesion
+CALL sp_finalizar_sesion(@nueva, 2500, TRUE);
+
+
+-- este te llama al ranking, el numero que pones es la cantidad de jugadores del top que te muestra
+CALL sp_top_jugadores(3);
+
+
+-- te muestra partidas, promedio, mejor puntaje, tiempo total y jefes derrotados de un jugador
+CALL sp_estadisticas_jugador(1);
+
+
+-- lista los enemigos con su tipo, proyectil y efecto.
+CALL sp_listar_enemigos();
+
+
+-- muestra la duración y los efectos de un power-up.
+CALL sp_efectos_de_powerup(1);
+
+
+-- muestra los eventos de una partida.
+CALL sp_eventos_de_sesion(1);
+
