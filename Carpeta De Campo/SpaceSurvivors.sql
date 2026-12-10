@@ -162,3 +162,5 @@ insert into sesiones_evento (id_sesion, id_evento) values
 (1, 1),
 (2, 2),
 (3, 3);
+
+set foreign_key_checks = 1;
